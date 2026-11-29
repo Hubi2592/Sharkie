@@ -37,6 +37,7 @@ poisonDamage = 15;   // pro Tick
 gameOverTimer = null;
 running = true;
 gameEnded = false;
+heartDropChance = 0.2;
 
 
 
@@ -116,6 +117,23 @@ gameEnded = false;
         }
     }
 
+    spawnEnemyLoot() {
+        this.enemies.forEach(enemy => {
+            if (enemy instanceof Enemy && enemy.isDead() && !enemy.lootDropped) {
+                let x = enemy.x + enemy.width / 2;
+                let y = enemy.y + enemy.height / 2;
+
+                if (Math.random() < this.heartDropChance) {
+                    this.collectibles.push(new Heart(x, y));
+                } else {
+                    this.collectibles.push(new Coin(x, y));
+                }
+
+                enemy.lootDropped = true;
+            }
+        });
+    }
+
     spawnEndboss() {
         if (this.endboss || this.coinsCollected < this.bossSpawnCoins) return;
         let x = -this.camera_x + this.canvas.width - 450;   // sichtbar am rechten Bildrand
@@ -131,15 +149,30 @@ gameEnded = false;
             if (!this.character.isColliding(item)) return true;
 
             if (item instanceof Potion) {
-                if (this.potionsCollected >= this.maxPotions) return true;   // Leiste voll: Trank bleibt liegen
+                if (this.potionsCollected >= this.maxPotions) return true;
+
                 this.potionsCollected++;
-                this.potionBar.setPercentage(this.potionsCollected / this.maxPotions * 100);
-                console.log('Trank eingesammelt, gesamt:', this.potionsCollected);
+                this.potionBar.setPercentage(
+                    this.potionsCollected / this.maxPotions * 100
+                );
             }
+
             if (item instanceof Coin) {
                 this.coinsCollected++;
                 this.coinBar.setCount(this.coinsCollected);
             }
+
+            if (item instanceof Heart) {
+                if (this.character.health >= 100) return true;
+
+                this.character.health = Math.min(
+                    100,
+                    this.character.health + item.healAmount
+                );
+
+                this.statusBar.setPercentage(this.character.health);
+            }
+
             item.stop();
             return false;
         });
@@ -306,6 +339,7 @@ gameEnded = false;
         this.checkVictory();
         this.updateBubbles();
         this.applyPoisonDamage();
+        this.spawnEnemyLoot();
         this.ctx.translate(this.camera_x, 0);
         this.addObjectsToCanvas(this.backgroundObjects);
         this.addObjectsToCanvas([this.character]);

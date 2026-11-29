@@ -96,6 +96,7 @@ class Enemy extends MovableObject {
     alertStartTime = 0;
     coolDownUntil = 0;
     offset = { top: 10, bottom: 40, left: 5, right: 10 };
+    lootDropped = false;
 
    constructor(x = 1750, color) {
         super();
