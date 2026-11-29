@@ -80,7 +80,7 @@ canvas{
     object-fit: contain;
 }
 
-#gameOverScreen {
+#gameOverScreen{
     position: absolute;
     inset: 0;
     display: flex;
@@ -91,6 +91,37 @@ canvas{
     background: rgba(0, 0, 0, 0.7);
 }
 
-#gameOverScreen img {
+#gameOverScreen img{
     width: 600px;      /* Platzhalter */
 }
+
+#victoryScreen {
+    position: absolute;
+    inset: 0;
+    background: #000;
+}
+
+#victoryImage {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+#victoryRestartButton {
+    position: absolute;
+    left: 50%;
+    bottom: 8%;
+    transform: translateX(-50%);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+
+#victoryRestartButton img {
+    width: 200px;      /* Platzhalter */
+    display: block;
+}
+
+

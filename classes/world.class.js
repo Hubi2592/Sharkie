@@ -36,6 +36,7 @@ poisonTickInterval = 1000;   // Millisekunden
 poisonDamage = 15;   // pro Tick
 gameOverTimer = null;
 running = true;
+gameEnded = false;
 
 
 
@@ -262,13 +263,23 @@ running = true;
     }
 
     checkGameOver() {
-        if (!this.character.isDead() || this.gameOverTimer) return;
+        if (this.gameEnded || !this.character.isDead()) return;
+        this.gameEnded = true;
         this.gameOverTimer = setTimeout(showGameOver, 2000);
+    }
+
+    checkVictory() {
+        if (this.gameEnded || !this.endboss || !this.endboss.deathAnimationDone) return;
+        this.gameEnded = true;
+        this.victoryTimer = setTimeout(() => {
+            showVictory();
+        }, 1000);
     }
 
     stop() {
         this.running = false;
         clearTimeout(this.gameOverTimer);
+        clearTimeout(this.victoryTimer);
         this.character.stop();
         this.enemies.forEach(enemy => enemy.stop());
         this.bubbles.forEach(bubble => bubble.stop());
@@ -292,6 +303,7 @@ running = true;
         this.spawnEndboss();
         this.checkBossAttack();
         this.checkGameOver();
+        this.checkVictory();
         this.updateBubbles();
         this.applyPoisonDamage();
         this.ctx.translate(this.camera_x, 0);

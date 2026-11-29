@@ -36,8 +36,17 @@ function showGameOver() {
     document.getElementById('gameOverScreen').classList.remove('hidden');
 }
 
+function showVictory() {
+    document.getElementById('victoryScreen').classList.remove('hidden');
+    setTimeout(() => {
+        document.getElementById('victoryRestartButton').classList.remove('hidden');
+    }, 3000);
+}
+
 function restartGame() {
     document.getElementById('gameOverScreen').classList.add('hidden');
+    document.getElementById('victoryScreen').classList.add('hidden');
+    document.getElementById('victoryRestartButton').classList.add('hidden');
     world.stop();
     init();
 }
