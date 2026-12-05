@@ -51,6 +51,14 @@ function restartGame() {
     init();
 }
 
+function openControls() {
+    document.getElementById('controlsOverlay').classList.remove('hidden');
+}
+
+function closeControls() {
+    document.getElementById('controlsOverlay').classList.add('hidden');
+}
+
 window.addEventListener('keydown', (event) => {
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(event.key)) {
         event.preventDefault();
@@ -61,6 +69,7 @@ window.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowDown') keyboard.DOWN = true;
     if (event.key === ' ') keyboard.SPACE = true;
     if (event.key.toLowerCase() === 'd') keyboard.D = true;
+    if (event.key === 'Escape') closeControls();
 
 });
 

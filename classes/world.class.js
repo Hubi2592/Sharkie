@@ -211,10 +211,11 @@ heartDropChance = 0.2;
 
     removeOffscreenEnemies() {
         this.enemies = this.enemies.filter(enemy => {
+            if (enemy instanceof Endboss || enemy instanceof Jellyfish) return true;
             let deadGone =
             (enemy instanceof Enemy && enemy.isDead() && enemy.y > this.canvas.height) ||
             (enemy instanceof Jellyfish && enemy.isDead() && enemy.y + enemy.height < 0);
-        let gone = deadGone || enemy.x + enemy.width < -this.camera_x - 1000;
+        let gone = deadGone || enemy.x + enemy.width < -this.camera_x - 2000;
             if (gone) enemy.stop();
             return !gone;
         });
