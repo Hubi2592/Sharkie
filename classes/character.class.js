@@ -134,12 +134,14 @@ class Character extends MovableObject {
             if (k.SPACE && !this.attacking && !this.shooting && !this.isDead() && Date.now() - this.lastAttackTime >= this.attackCooldown) {
                 this.attacking = true;
                 this.currentImage = 0;
+                playSound(slapSound);
             }
 
             if (k.D && !this.shooting && !this.attacking && !this.isDead() && Date.now() - this.lastShotTime >= this.shotCooldown) {
                 this.shooting = true;
                 this.shootPoisoned = this.world.potionsCollected > 0;
                 this.currentImage = 0;
+                playSound(bubbleSound);
             }
 
             let state;

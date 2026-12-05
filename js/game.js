@@ -3,6 +3,41 @@ let ctx;
 let world;
 let keyboard = new Keyboard();
 
+const titleMusic = new Audio('./audio/837957__silverillusionist__ancient-waters-title-screen-theme.wav');
+const gameMusic = new Audio('./audio/514800__mrthenoronha__water-game-theme-loop-2.wav');
+const gameOverSound = new Audio('./audio/878327__qvantor__8-bit-game-over.wav');
+const victorySound = new Audio('./audio/275104__tuudurt__piglevelwin2.mp3');
+const slapSound = new Audio('./audio/880540__cat-fox_alex__slap_rubber-6_raw.wav');
+const bubbleSound = new Audio('./audio/875059__cb9382__bubble-pop.flac');
+titleMusic.loop = true;
+gameMusic.loop = true;
+titleMusic.volume = 0.5; 
+gameMusic.volume = 0.4;
+victorySound.volume = 0.5;
+gameOverSound.volume = 0.5;
+slapSound.volume = 1.0;
+bubbleSound.volume = 0.3;
+
+function playSound(sound) {
+    sound.currentTime = 0;
+    sound.play().catch(() => {});
+}
+
+let gameStarted = false;
+
+function startTitleMusic() {
+    titleMusic.play().catch(() => {
+        // Der Browser blockiert den Ton: bei der ersten Eingabe erneut versuchen
+        const retry = () => {
+            if (!gameStarted) titleMusic.play();
+        };
+        window.addEventListener('pointerdown', retry, { once: true });
+        window.addEventListener('keydown', retry, { once: true });
+    });
+}
+
+startTitleMusic();
+
 
 
 function init() {
@@ -16,6 +51,11 @@ function init() {
 
 function startGame() {
     document.getElementById('startScreen').classList.add('hidden');
+    gameStarted = true;
+    titleMusic.pause();
+    titleMusic.currentTime = 0;
+    gameMusic.currentTime = 0;
+    gameMusic.play();
     init();
 }
 
@@ -34,13 +74,17 @@ function toggleFullScreen() {
 
 function showGameOver() {
     document.getElementById('gameOverScreen').classList.remove('hidden');
+    gameMusic.pause();
+    playSound(gameOverSound);
 }
 
 function showVictory() {
     document.getElementById('victoryScreen').classList.remove('hidden');
+    playSound(victorySound);
     setTimeout(() => {
         document.getElementById('victoryRestartButton').classList.remove('hidden');
     }, 3000);
+    gameMusic.pause();
 }
 
 function restartGame() {
@@ -48,6 +92,8 @@ function restartGame() {
     document.getElementById('victoryScreen').classList.add('hidden');
     document.getElementById('victoryRestartButton').classList.add('hidden');
     world.stop();
+    gameMusic.currentTime = 0;
+    gameMusic.play();
     init();
 }
 
