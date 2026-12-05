@@ -11,7 +11,7 @@ const slapSound = new Audio('./audio/880540__cat-fox_alex__slap_rubber-6_raw.wav
 const bubbleSound = new Audio('./audio/875059__cb9382__bubble-pop.flac');
 titleMusic.loop = true;
 gameMusic.loop = true;
-titleMusic.volume = 0.5; 
+titleMusic.volume = 1.0; 
 gameMusic.volume = 0.4;
 victorySound.volume = 0.5;
 gameOverSound.volume = 0.5;
@@ -37,6 +37,24 @@ function startTitleMusic() {
 }
 
 startTitleMusic();
+
+let muted = localStorage.getItem('muted') === 'true';
+const allAudio = [titleMusic, gameMusic, slapSound, bubbleSound];
+allAudio.forEach(audio => audio.muted = muted);
+
+function updateMuteButton() {
+    document.getElementById('muteButton').textContent = muted ? 'Ton: aus' : 'Ton: an';
+}
+
+function toggleMute() {
+    muted = !muted;
+    localStorage.setItem('muted', muted);
+    allAudio.forEach(audio => audio.muted = muted);
+    updateMuteButton();
+    document.getElementById('muteButton').blur();
+}
+
+window.addEventListener('DOMContentLoaded', updateMuteButton);
 
 
 
