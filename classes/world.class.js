@@ -38,6 +38,7 @@ gameOverTimer = null;
 running = true;
 gameEnded = false;
 heartDropChance = 0.2;
+showHitboxes = false;
 
 
 
@@ -140,6 +141,7 @@ heartDropChance = 0.2;
         this.endboss = new Endboss(x);
         this.endboss.target = this.character;
         this.enemies.push(this.endboss);
+        startBossMusic();
     }
 
     checkCollectibles() {
@@ -276,7 +278,9 @@ heartDropChance = 0.2;
 
         applyPoisonDamage() {
         this.enemies.forEach(enemy => {
+           
             if (enemy.isDead() || !enemy.poisonTickDue(this.poisonTickInterval)) return;
+            playSound(poisonDamageSound);
             if (enemy instanceof Enemy) enemy.takeDamage(this.poisonDamage, this.character);
             if (enemy instanceof Endboss) enemy.takeDamage(this.poisonDamage);
         });
@@ -393,7 +397,9 @@ heartDropChance = 0.2;
         this.ctx.drawImage(mo.img, mo.x, mo.y, mo.width, mo.height);
     }
     
-        mo.drawFrame(this.ctx);
+       if (this.showHitboxes) {
+            mo.drawFrame(this.ctx);
+        }
     }
 
 }

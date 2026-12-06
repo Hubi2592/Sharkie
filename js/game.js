@@ -4,26 +4,42 @@ let world;
 let keyboard = new Keyboard();
 
 const titleMusic = new Audio('./audio/837957__silverillusionist__ancient-waters-title-screen-theme.wav');
-const gameMusic = new Audio('./audio/514800__mrthenoronha__water-game-theme-loop-2.wav');
+const gameMusic = new Audio('./audio/playlistsons-surf-a-wave-327974.mp3');
 const gameOverSound = new Audio('./audio/878327__qvantor__8-bit-game-over.wav');
 const victorySound = new Audio('./audio/275104__tuudurt__piglevelwin2.mp3');
 const slapSound = new Audio('./audio/880540__cat-fox_alex__slap_rubber-6_raw.wav');
 const bubbleSound = new Audio('./audio/875059__cb9382__bubble-pop.flac');
+const bossMusic = new Audio('./audio/511138__kradziej__rekintudu.wav');
+const splashSound = new Audio('./audio/807962__logicogonist__splash-1b.wav');
+const poisonDamageSound = new Audio('./audio/poison_damage.wav');
+
 titleMusic.loop = true;
 gameMusic.loop = true;
-titleMusic.volume = 1.0; 
+bossMusic.loop = true;
+
+titleMusic.volume = 1.0;
 gameMusic.volume = 0.4;
+bossMusic.volume = 0.4;
 victorySound.volume = 0.5;
 gameOverSound.volume = 0.5;
 slapSound.volume = 1.0;
 bubbleSound.volume = 0.3;
+splashSound.volume = 0.5;
+poisonDamageSound.volume = 0.5;
+let gameStarted = false;
+let muted = localStorage.getItem('muted') === 'true';
+
+const allAudio = [
+    titleMusic, gameMusic, bossMusic,
+    gameOverSound, victorySound,
+    slapSound, bubbleSound, splashSound, poisonDamageSound
+];
+allAudio.forEach(audio => audio.muted = muted);
 
 function playSound(sound) {
     sound.currentTime = 0;
     sound.play().catch(() => {});
 }
-
-let gameStarted = false;
 
 function startTitleMusic() {
     titleMusic.play().catch(() => {
@@ -38,12 +54,17 @@ function startTitleMusic() {
 
 startTitleMusic();
 
-let muted = localStorage.getItem('muted') === 'true';
-const allAudio = [titleMusic, gameMusic, slapSound, bubbleSound];
-allAudio.forEach(audio => audio.muted = muted);
-
 function updateMuteButton() {
     document.getElementById('muteButton').textContent = muted ? 'Ton: aus' : 'Ton: an';
+}
+
+function startBossMusic() {
+    gameMusic.pause();
+    splashSound.addEventListener('ended', () => {
+        bossMusic.currentTime = 0;
+        bossMusic.play();
+    }, { once: true });
+    playSound(splashSound);
 }
 
 function toggleMute() {
@@ -56,15 +77,12 @@ function toggleMute() {
 
 window.addEventListener('DOMContentLoaded', updateMuteButton);
 
-
-
 function init() {
     level1 = createLevel1();
     canvas = document.getElementById("gameCanvas");
     world = new World(canvas, keyboard);
     ctx = canvas.getContext("2d");
     console.log("My character is:", world.character);
-
 }
 
 function startGame() {
@@ -75,10 +93,6 @@ function startGame() {
     gameMusic.currentTime = 0;
     gameMusic.play();
     init();
-}
-
-function toggleControls() {
-    document.getElementById('controls').classList.toggle('hidden');
 }
 
 function toggleFullScreen() {
@@ -93,16 +107,18 @@ function toggleFullScreen() {
 function showGameOver() {
     document.getElementById('gameOverScreen').classList.remove('hidden');
     gameMusic.pause();
+    bossMusic.pause();
     playSound(gameOverSound);
 }
 
 function showVictory() {
     document.getElementById('victoryScreen').classList.remove('hidden');
+    gameMusic.pause();
+    bossMusic.pause();
     playSound(victorySound);
     setTimeout(() => {
         document.getElementById('victoryRestartButton').classList.remove('hidden');
     }, 3000);
-    gameMusic.pause();
 }
 
 function restartGame() {
@@ -126,7 +142,7 @@ function closeControls() {
 window.addEventListener('keydown', (event) => {
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(event.key)) {
         event.preventDefault();
-        }
+    }
     if (event.key === 'ArrowLeft') keyboard.LEFT = true;
     if (event.key === 'ArrowRight') keyboard.RIGHT = true;
     if (event.key === 'ArrowUp') keyboard.UP = true;
@@ -134,11 +150,9 @@ window.addEventListener('keydown', (event) => {
     if (event.key === ' ') keyboard.SPACE = true;
     if (event.key.toLowerCase() === 'd') keyboard.D = true;
     if (event.key === 'Escape') closeControls();
-
 });
 
 window.addEventListener('keyup', (event) => {
-
     if (event.key === 'ArrowLeft') keyboard.LEFT = false;
     if (event.key === 'ArrowRight') keyboard.RIGHT = false;
     if (event.key === 'ArrowUp') keyboard.UP = false;
