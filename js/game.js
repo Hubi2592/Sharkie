@@ -12,10 +12,12 @@ const bubbleSound = new Audio('./audio/875059__cb9382__bubble-pop.flac');
 const bossMusic = new Audio('./audio/511138__kradziej__rekintudu.wav');
 const splashSound = new Audio('./audio/807962__logicogonist__splash-1b.wav');
 const poisonDamageSound = new Audio('./audio/poison_damage.wav');
+const snoringSound = new Audio('./audio/sharkie_snore_underwater.wav');
 
 titleMusic.loop = true;
 gameMusic.loop = true;
 bossMusic.loop = true;
+snoringSound.loop = true;
 
 titleMusic.volume = 1.0;
 gameMusic.volume = 0.4;
@@ -26,13 +28,14 @@ slapSound.volume = 1.0;
 bubbleSound.volume = 0.3;
 splashSound.volume = 0.5;
 poisonDamageSound.volume = 0.5;
+snoringSound.volume = 0.5;
 let gameStarted = false;
 let muted = localStorage.getItem('muted') === 'true';
 
 const allAudio = [
     titleMusic, gameMusic, bossMusic,
     gameOverSound, victorySound,
-    slapSound, bubbleSound, splashSound, poisonDamageSound
+    slapSound, bubbleSound, splashSound, poisonDamageSound, snoringSound
 ];
 allAudio.forEach(audio => audio.muted = muted);
 

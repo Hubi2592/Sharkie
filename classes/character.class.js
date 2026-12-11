@@ -122,7 +122,7 @@ class Character extends MovableObject {
         this.zindex = 1;
         this.applyGravity();
 
-        this.mainInterval = setInterval(() => {      // NEU: ID gespeichert
+        this.mainInterval = setInterval(() => { 
             this.applyKnockback();
             let k = this.world.keyboard;
             let moving = k.LEFT || k.RIGHT || k.UP || k.DOWN;
@@ -166,7 +166,10 @@ class Character extends MovableObject {
             if (state !== this.currentState) {
                 this.currentState = state;
                 this.currentImage = 0;
+                this.handleSnoringSound(state);
             }
+
+            
 
             let now = Date.now();
             if (now - this.lastFrameTime >= this.frameDurations[state]) {
@@ -196,8 +199,19 @@ class Character extends MovableObject {
         }, 1000 / 60);
     }
 
+    handleSnoringSound(state) {
+        if (state === 'longIdle') {
+            playSound(snoringSound);
+        } else {
+            snoringSound.pause();
+            snoringSound.currentTime = 0;
+        }
+    }
+
     stop() {                                          // NEU
         clearInterval(this.mainInterval);
         clearInterval(this.gravityInterval);
+        snoringSound.pause();
+        snoringSound.currentTime = 0;
     }
 }
