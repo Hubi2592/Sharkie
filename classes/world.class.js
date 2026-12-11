@@ -231,8 +231,7 @@ showHitboxes = false;
                 this.character.health -= 20;
                 this.statusBar.setPercentage(this.character.health);
                 this.character.knockback(enemy);
-                console.log('Treffer', enemy);
-                console.log('Health', this.character.health )
+                
             }
         });
     }

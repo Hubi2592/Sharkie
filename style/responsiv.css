@@ -1,0 +1,193 @@
+/* ==================== General ==================== */
+
+body {
+    min-height: 100dvh;
+    height: auto;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+#gameContainer {
+    width: 100%;
+    max-width: 1900px;
+    container-type: inline-size;
+}
+
+#gameCanvas {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1900 / 900;
+}
+
+h1 {
+    font-size: clamp(24px, 4vw, 48px);
+    margin: 16px 0;
+}
+
+#startScreen h2 {
+    font-size: clamp(18px, 3cqw, 48px);
+    margin: 0;
+}
+
+
+/* ==================== Buttons ==================== */
+
+#startButton img,
+#restartButton img {
+    width: clamp(80px, 21cqw, 400px);
+}
+
+#victoryRestartButton img,
+#fullScreen img {
+    width: clamp(50px, 10.5cqw, 200px);
+}
+
+#controlsButton,
+.menuButton {
+    width: clamp(70px, 10.5cqw, 200px);
+    font-size: clamp(10px, 1.5cqw, 28px);
+    padding: clamp(3px, 0.5cqw, 10px) 0;
+    border-width: clamp(1px, 0.16cqw, 3px);
+    border-radius: clamp(5px, 0.75cqw, 14px);
+}
+
+#muteButton {
+    top: 1cqw;
+    right: 1cqw;
+    font-size: clamp(10px, 1.1cqw, 20px);
+    padding: 0.4cqw 0.8cqw;
+}
+
+#fullScreen {
+    left: 1.5cqw;
+    bottom: 1cqw;
+}
+
+
+/* ==================== Screens ==================== */
+
+#startScreen {
+    gap: 1cqw;
+}
+
+#startFooter {
+    padding: 1cqw 1.5cqw;
+}
+
+#gameOverScreen {
+    gap: 1.25cqw;
+}
+
+#gameOverScreen > img {
+    width: 31.5%;
+    max-width: 600px;
+}
+
+#victoryButtons {
+    gap: 0.85cqw;
+    bottom: 8%;
+}
+
+
+/* ==================== Controls Overlay ==================== */
+
+#controlsPanel {
+    box-sizing: border-box;
+    max-width: 90%;
+    max-height: 90%;
+    padding: 2.1cqw 3.2cqw;
+    font-size: clamp(10px, 1.6cqw, 30px);
+}
+
+#controlsPanel h3 {
+    font-size: clamp(14px, 2.1cqw, 40px);
+    margin-bottom: 1cqw;
+}
+
+#controls {
+    gap: 2.1cqw;
+}
+
+.control {
+    gap: 0.4cqw;
+    text-align: center;
+}
+
+.control img {
+    height: clamp(18px, 4.2cqw, 80px);
+    max-width: 100%;
+    object-fit: contain;
+}
+
+#closeControls {
+    top: 0.4cqw;
+    right: 0.6cqw;
+    font-size: clamp(12px, 1.5cqw, 28px);
+}
+
+
+/* ==================== Tablet ==================== */
+
+@media (max-width: 1024px) {
+
+    h1 {
+        margin: 10px 0;
+    }
+
+    #muteButton {
+        border-width: 2px;
+        border-radius: 8px;
+    }
+}
+
+
+/* ==================== Smartphone Portrait ==================== */
+
+@media (max-width: 600px) and (orientation: portrait) {
+
+    body {
+        justify-content: center;
+    }
+
+    h1 {
+        font-size: 32px;
+    }
+
+    #controlsPanel {
+        max-width: 95%;
+    }
+}
+
+
+/* ==================== Smartphone Landscape ==================== */
+
+@media (max-height: 600px) and (orientation: landscape) {
+
+    body {
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    h1 {
+        display: none;
+    }
+
+    #gameContainer {
+        width: min(100vw, calc(100dvh * 1900 / 900));
+    }
+}
+
+
+/* ==================== Fullscreen ==================== */
+
+#gameContainer:fullscreen {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+}
+
+#gameContainer:fullscreen #gameCanvas {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}

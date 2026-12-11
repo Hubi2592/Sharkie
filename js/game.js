@@ -117,18 +117,38 @@ function showVictory() {
     bossMusic.pause();
     playSound(victorySound);
     setTimeout(() => {
-        document.getElementById('victoryRestartButton').classList.remove('hidden');
+        document.getElementById('victoryButtons').classList.remove('hidden');
     }, 3000);
 }
 
 function restartGame() {
     document.getElementById('gameOverScreen').classList.add('hidden');
     document.getElementById('victoryScreen').classList.add('hidden');
-    document.getElementById('victoryRestartButton').classList.add('hidden');
+    document.getElementById('victoryButtons').classList.add('hidden');
     world.stop();
+    bossMusic.pause();
+    bossMusic.currentTime = 0;
     gameMusic.currentTime = 0;
     gameMusic.play();
     init();
+}
+
+function backToMenu() {
+    document.getElementById('gameOverScreen').classList.add('hidden');
+    document.getElementById('victoryScreen').classList.add('hidden');
+    document.getElementById('victoryButtons').classList.add('hidden');
+    world.stop();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    gameMusic.pause();
+    gameMusic.currentTime = 0;
+    bossMusic.pause();
+    bossMusic.currentTime = 0;
+
+    gameStarted = false;
+    document.getElementById('startScreen').classList.remove('hidden');
+    titleMusic.currentTime = 0;
+    titleMusic.play().catch(() => {});
 }
 
 function openControls() {
