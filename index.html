@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="img/1.Sharkie/1.IDLE/1.png">
+    <link rel="icon" type="image/png" href="./img/2.Enemy/3 Final Enemy/2.floating/1.png">
     <title>Sharkie</title>
     <link rel="stylesheet" href="style.css">
     <script src="./classes/drawableObjects.class.js"></script>
@@ -41,9 +41,9 @@
             </button>
 
             <div id="startFooter">
-                <button id="fullScreen" onclick="toggleFullScreen()">
+                <!-- <button id="fullScreen" onclick="toggleFullScreen()">
                     <img src="img/6.Botones/Full Screen/Mesa de trabajo 7.png" alt="Vollbild">
-                </button>
+                </button> -->
 
                 <button id="controlsButton" onclick="openControls()">Steuerung</button>
             </div>
@@ -76,14 +76,26 @@
             <button id="restartButton" onclick="restartGame()">
                 <img src="img/6.Botones/Try again/Recurso 17.png" alt="Neustart">
             </button>
+            <button id="gameOverMenuButton" class="menuButton" onclick="backToMenu()">
+                Back to Menu
+            </button>
         </div>
 
         <div id="victoryScreen" class="hidden">
             <img id="victoryImage" src="img/6.Botones/Try again/Mesa de trabajo 1.png" alt="Victory">
-            <button id="victoryRestartButton" class="hidden" onclick="restartGame()">
-                <img src="img/6.Botones/Try again/Recurso 17.png" alt="Restart Game">
-            </button>
+            <div id="victoryButtons" class="hidden">
+                <button id="victoryRestartButton" onclick="restartGame()">
+                    <img src="img/6.Botones/Try again/Recurso 17.png" alt="Restart Game">
+                </button>
+                <button id="victoryMenuButton" class="menuButton" onclick="backToMenu()">
+                    Back to Menu
+                </button>
+            </div>
         </div>
+        <button id="fullScreen" onclick="toggleFullScreen()">
+            <img src="img/6.Botones/Full Screen/Mesa de trabajo 7.png" alt="Vollbild">
+        </button>
+
         <button id="muteButton" onclick="toggleMute()">Ton: an</button>
     </div>
 </body>
