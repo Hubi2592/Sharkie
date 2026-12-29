@@ -37,11 +37,12 @@
         <div id="phoneIcon"></div>
         <p>Bitte halte dein Gerät quer, um zu spielen.</p>
     </div>
-    <h1>Sharkie</h1>
+
     <div id="gameContainer">
-        <canvas id="gameCanvas" width="1900" height="900"></canvas>
+        <canvas id="gameCanvas" class="hidden" width="1900" height="900"></canvas>
 
         <div id="startScreen">
+            <h1>Sharkie</h1>
             <h2>Bereit?</h2>
 
             <button id="startButton" onclick="startGame()">
@@ -50,18 +51,19 @@
 
             <div id="startFooter">
                 <a id="impressumLink" href="./html/impressum.html">Impressum</a>
-                <button id="controlsButton" onclick="openControls()">Steuerung</button>
+                <button id="controlsButton" onclick="openControls()">Anleitung</button>
             </div>
 
             <div id="controlsOverlay" class="hidden">
                 <div id="controlsPanel">
                     <button id="closeControls" onclick="closeControls()" aria-label="Schließen">X</button>
-                    <h3>Steuerung</h3>
+                    <h3>Anleitung</h3>
 
+                    <h4>Steuerung</h4>
                     <div id="controls">
                         <div class="control">
                             <img src="img/6.Botones/Key/arrow keys.png" alt="Pfeiltasten">
-                            <span>schwimmen</span>
+                            <span>Schwimmen</span>
                         </div>
                         <div class="control">
                             <img src="img/6.Botones/Key/Space Bar key.png" alt="Leertaste">
@@ -72,6 +74,16 @@
                             <span>Blase schießen</span>
                         </div>
                     </div>
+
+                    <h4>Hinweise</h4>
+                    <ul id="hints">
+                        <li>Sammle Münzen. Nach 50 Münzen erscheint der Endboss.</li>
+                        <li>Besiege den Endboss, um das Spiel zu gewinnen.</li>
+                        <li>Der Endboss ist nur mit Giftblasen verletzbar. Giftblasen bekommst du durch Gift-Tränke (zwei Schüsse pro Trank, höchstens fünf Tränke).</li>
+                        <li>Kugelfische triffst du mit dem Flossenschlag oder mit Blasen.</li>
+                        <li>Quallen verletzt du nur mit Blasen (zwei Treffer). Gift wirkt bei ihnen nicht.</li>
+                        <li>Besiegte Kugelfische lassen Münzen oder manchmal ein Herz fallen. Herzen geben dir Leben zurück.</li>
+                    </ul>
                 </div>
             </div>
         </div>
@@ -82,18 +94,18 @@
                 <img src="img/6.Botones/Try again/Recurso 17.png" alt="Neustart">
             </button>
             <button id="gameOverMenuButton" class="menuButton" onclick="backToMenu()">
-                Back to Menu
+                Zum Menü
             </button>
         </div>
 
         <div id="victoryScreen" class="hidden">
-            <img id="victoryImage" src="img/6.Botones/Try again/Mesa de trabajo 1.png" alt="Victory">
+            <img id="victoryImage" src="img/6.Botones/Try again/Mesa de trabajo 1.png" alt="Sieg">
             <div id="victoryButtons" class="hidden">
                 <button id="victoryRestartButton" onclick="restartGame()">
-                    <img src="img/6.Botones/Try again/Recurso 17.png" alt="Restart Game">
+                    <img src="img/6.Botones/Try again/Recurso 17.png" alt="Neustart">
                 </button>
                 <button id="victoryMenuButton" class="menuButton" onclick="backToMenu()">
-                    Back to Menu
+                    Zum Menü
                 </button>
             </div>
         </div>

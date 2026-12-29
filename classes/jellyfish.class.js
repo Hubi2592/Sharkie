@@ -49,8 +49,7 @@ class Jellyfish extends MovableObject {
         }
     };
 
-    offset = { top: 0, bottom: 0, left: 0, right: 0 };
-    hasFrame = true;
+    offset = { top: 20, bottom: 20, left: 20, right: 20 };
     nearby = false;
     alertRange = 400;
 

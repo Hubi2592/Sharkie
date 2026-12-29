@@ -97,7 +97,6 @@ class Character extends MovableObject {
     ];
 
     offset = { top: 90, bottom: 45, left: 40, right: 40 };
-    hasFrame = true;
 
     /**
      * Creates the character, loads all images and starts the main loop.
@@ -168,7 +167,7 @@ class Character extends MovableObject {
         this.applyKnockback();
         let k = this.world.keyboard;
         let moving = k.LEFT || k.RIGHT || k.UP || k.DOWN;
-        if (moving || k.SPACE) this.lastInput = Date.now();
+        if (moving || k.SPACE || k.D) this.lastInput = Date.now();
         this.startActions(k);
         let state = this.getState(moving);
         if (state === 'hurt') this.cancelActions();

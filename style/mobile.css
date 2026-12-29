@@ -17,7 +17,14 @@ canvas {
     height: 100%;
 }
 
-/* Overlays verkleinern (Werte sind Schätzungen) */
+/* Vollbild wird beim Start automatisch angefordert, der Button entfällt */
+#fullScreen {
+    display: none;
+}
+
+
+/* ==================== Overlays verkleinern (Werte sind Schätzungen) ==================== */
+
 #startButton img,
 #restartButton img {
     width: 200px;
@@ -32,34 +39,46 @@ canvas {
 }
 
 #controlsButton,
-.menuButton {
+.menuButton,
+#impressumLink {
     width: 150px;
     font-size: 20px;
 }
 
 #controlsPanel {
-    padding: 24px 36px;
-    font-size: 18px;
+    max-height: 90%;
+    overflow-y: auto;
+    padding: 16px 24px;
+    font-size: 16px;
 }
 
 #controlsPanel h3 {
     font-size: 26px;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
+}
+
+#controlsPanel h4 {
+    font-size: 20px;
+    margin: 12px 0 6px;
 }
 
 .control img {
     height: 50px;
 }
 
-#fullScreen {
-   display: none;
+#hints {
+    font-size: 14px;
 }
 
-#fullScreen img {
-    width: 70px;
+#closeControls {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
 }
 
-/* Touch-Buttons */
+
+/* ==================== Touch-Buttons ==================== */
+
 #touchControls {
     position: absolute;
     inset: 0;
@@ -77,7 +96,7 @@ body.playing #touchControls {
     display: grid;
     grid-template-columns: repeat(3, 48px);
     grid-template-rows: repeat(3, 48px);
-    gap: 2px;
+    gap: 4px;
 }
 
 #dpad [data-key="UP"]    { grid-column: 2; grid-row: 1; }
@@ -90,10 +109,10 @@ body.playing #touchControls {
     right: 3%;
     bottom: 6%;
     display: flex;
-    gap: 16px;
+    gap: 12px;
 }
 
-/* gleicher Stil wie die Menue-Buttons */
+/* gleicher Stil wie die Menü-Buttons */
 #touchControls button {
     pointer-events: auto;
     touch-action: none;
@@ -111,18 +130,16 @@ body.playing #touchControls {
     cursor: pointer;
 }
 
-/* gedrueckter Zustand */
 #touchControls button:active {
     opacity: 1;
     filter: brightness(0.9);
     transform: scale(0.94);
 }
 
-/* Aktionsbuttons mit Text */
 #actionButtons button {
-    width: 80px;
-    height: 80px;
-    font-size: 20px;
+    width: 70px;
+    height: 70px;
+    font-size: 16px;
 }
 
 /* Richtungstasten: Dreieck statt Text */
@@ -144,29 +161,31 @@ body.playing #touchControls {
 
 #dpad [data-key="UP"]::before {
     transform: translate(-50%, -60%);
-    border-width: 0 14px 22px 14px;
+    border-width: 0 10px 16px 10px;
     border-bottom-color: #4a1a86;
 }
 
 #dpad [data-key="DOWN"]::before {
     transform: translate(-50%, -40%);
-    border-width: 22px 14px 0 14px;
+    border-width: 16px 10px 0 10px;
     border-top-color: #4a1a86;
 }
 
 #dpad [data-key="LEFT"]::before {
     transform: translate(-60%, -50%);
-    border-width: 14px 22px 14px 0;
+    border-width: 10px 16px 10px 0;
     border-right-color: #4a1a86;
 }
 
 #dpad [data-key="RIGHT"]::before {
     transform: translate(-40%, -50%);
-    border-width: 14px 0 14px 22px;
+    border-width: 10px 0 10px 16px;
     border-left-color: #4a1a86;
 }
 
-/* Hinweis im Hochformat */
+
+/* ==================== Hinweis im Hochformat ==================== */
+
 @media (orientation: portrait) {
     #rotateHint {
         position: fixed;

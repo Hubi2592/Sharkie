@@ -6,16 +6,16 @@ let ctx;
 let world;
 let keyboard = new Keyboard();
 
-const titleMusic = new Audio('./audio/837957__silverillusionist__ancient-waters-title-screen-theme.wav');
+const titleMusic = new Audio('./audio/837957__silverillusionist__ancient-waters-title-screen-theme.mp3');
 const gameMusic = new Audio('./audio/playlistsons-surf-a-wave-327974.mp3');
-const gameOverSound = new Audio('./audio/878327__qvantor__8-bit-game-over.wav');
+const gameOverSound = new Audio('./audio/878327__qvantor__8-bit-game-over.mp3');
 const victorySound = new Audio('./audio/275104__tuudurt__piglevelwin2.mp3');
 const slapSound = new Audio('./audio/880540__cat-fox_alex__slap_rubber-6_raw.wav');
 const bubbleSound = new Audio('./audio/875059__cb9382__bubble-pop.flac');
-const bossMusic = new Audio('./audio/511138__kradziej__rekintudu.wav');
-const splashSound = new Audio('./audio/807962__logicogonist__splash-1b.wav');
+const bossMusic = new Audio('./audio/511138__kradziej__rekintudu.mp3');
+const splashSound = new Audio('./audio/807962__logicogonist__splash-1b.mp3');
 const poisonDamageSound = new Audio('./audio/poison_damage.wav');
-const snoringSound = new Audio('./audio/sharkie_snore_underwater.wav');
+const snoringSound = new Audio('./audio/sharkie_snore_underwater.mp3');
 const hurtSound = new Audio('./audio/character_hurt.wav');
 
 const allAudio = [
@@ -29,6 +29,7 @@ let muted = localStorage.getItem('muted') === 'true';
 
 setAudioLoops();
 setAudioVolumes();
+setAudioPreload();
 applyMute();
 startTitleMusic();
 
@@ -49,17 +50,25 @@ function setAudioLoops() {
  * Sets the volume of every sound.
  */
 function setAudioVolumes() {
-    titleMusic.volume = 1.0;
-    gameMusic.volume = 0.4;
-    bossMusic.volume = 0.4;
-    victorySound.volume = 0.5;
-    gameOverSound.volume = 0.5;
-    slapSound.volume = 1.0;
+    titleMusic.volume = 0.3;
+    gameMusic.volume = 0.3;
+    bossMusic.volume = 0.3;
+    victorySound.volume = 0.3;
+    gameOverSound.volume = 0.3;
+    slapSound.volume = 0.3;
     bubbleSound.volume = 0.3;
-    splashSound.volume = 0.5;
-    poisonDamageSound.volume = 0.5;
+    splashSound.volume = 0.3;
+    poisonDamageSound.volume = 0.3;
     snoringSound.volume = 0.5;
     hurtSound.volume = 0.5;
+}
+
+/**
+ * Makes sounds that are only needed late in the game load on demand.
+ */
+function setAudioPreload() {
+    bossMusic.preload = 'none';
+    victorySound.preload = 'none';
 }
 
 /**
@@ -236,6 +245,7 @@ function startGame() {
     stopMusic(titleMusic);
     startGameMusic();
     init();
+    canvas.classList.remove('hidden');
 }
 
 /**
@@ -321,6 +331,7 @@ function backToMenu() {
     document.getElementById('startScreen').classList.remove('hidden');
     titleMusic.currentTime = 0;
     titleMusic.play().catch(() => {});
+    canvas.classList.add('hidden');
 }
 
 /**

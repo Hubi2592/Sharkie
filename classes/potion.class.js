@@ -10,6 +10,8 @@ class Potion extends Collectible {
         "img/4. Marcadores/Posión/Dark - Right.png"
     ];
 
+    offset = { top: 10, bottom: 10, left: 10, right: 10 };
+
     /**
      * Creates a potion with a random image that stands on the ground.
      * @param {number} x - Horizontal position in world coordinates.

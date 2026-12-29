@@ -99,8 +99,7 @@ class Enemy extends MovableObject {
     coolDownDuration = 3000;
     alertStartTime = 0;
     coolDownUntil = 0;
-    offset = { top: 10, bottom: 40, left: 5, right: 10 };
-    hasFrame = true;
+    offset = { top: 10, bottom: 50, left: 15, right: 20 };
     lootDropped = false;
 
     /**

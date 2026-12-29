@@ -59,12 +59,11 @@ class Endboss extends MovableObject {
         'img/2.Enemy/3 Final Enemy/Dead/Mesa de trabajo 2 copia 10.png'
     ];
 
-    offset = { top: 180, bottom: 60, left: 25, right: 35 };
-    hasFrame = true;
+    offset = { top: 200, bottom: 70, left: 35, right: 45 };
     chaseSpeed = 5;          // pixels per frame, estimate
     attackRange = 250;       // distance at which it attacks
     attackCooldown = 2000;   // pause after an attack in milliseconds
-    hitReach = 100;          // how far around its hitbox a hit reaches
+    hitReach = 70;          // how far around its hitbox a hit reaches
 
     /**
      * Creates the boss, loads its images and starts animation and movement.
@@ -99,7 +98,7 @@ class Endboss extends MovableObject {
         this.y = 10;
         this.width = 400;
         this.height = 400;
-        this.health = 200;
+        this.health = 500;
         this.state = 'introduction';
         this.target = null;
         this.velocityX = 0;

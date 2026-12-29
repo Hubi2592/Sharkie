@@ -12,7 +12,6 @@ class DrawableObject {
     imgCache = {};
     currentImage = 0;
     offset = { top: 0, bottom: 0, left: 0, right: 0 };
-    hasFrame = false;
 
     /**
      * Loads a single image and sets it as the current image.
@@ -132,11 +131,9 @@ class DrawableObject {
 
     /**
      * Draws the hitbox as a blue frame (debugging aid).
-     * Only objects with hasFrame set to true are drawn.
      * @param {CanvasRenderingContext2D} ctx - The canvas context.
      */
     drawFrame(ctx) {
-        if (!this.hasFrame) return;
         let box = this.getHitbox();
         ctx.strokeStyle = 'blue';
         ctx.lineWidth = 2;
