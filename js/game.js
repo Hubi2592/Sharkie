@@ -1,5 +1,8 @@
+/** @type {HTMLCanvasElement} */
 let canvas;
+/** @type {CanvasRenderingContext2D} */
 let ctx;
+/** @type {World} */
 let world;
 let keyboard = new Keyboard();
 
@@ -13,54 +16,114 @@ const bossMusic = new Audio('./audio/511138__kradziej__rekintudu.wav');
 const splashSound = new Audio('./audio/807962__logicogonist__splash-1b.wav');
 const poisonDamageSound = new Audio('./audio/poison_damage.wav');
 const snoringSound = new Audio('./audio/sharkie_snore_underwater.wav');
-
-titleMusic.loop = true;
-gameMusic.loop = true;
-bossMusic.loop = true;
-snoringSound.loop = true;
-
-titleMusic.volume = 1.0;
-gameMusic.volume = 0.4;
-bossMusic.volume = 0.4;
-victorySound.volume = 0.5;
-gameOverSound.volume = 0.5;
-slapSound.volume = 1.0;
-bubbleSound.volume = 0.3;
-splashSound.volume = 0.5;
-poisonDamageSound.volume = 0.5;
-snoringSound.volume = 0.5;
-let gameStarted = false;
-let muted = localStorage.getItem('muted') === 'true';
+const hurtSound = new Audio('./audio/character_hurt.wav');
 
 const allAudio = [
     titleMusic, gameMusic, bossMusic,
     gameOverSound, victorySound,
-    slapSound, bubbleSound, splashSound, poisonDamageSound, snoringSound
+    slapSound, bubbleSound, splashSound, poisonDamageSound, snoringSound, hurtSound
 ];
-allAudio.forEach(audio => audio.muted = muted);
 
+let gameStarted = false;
+let muted = localStorage.getItem('muted') === 'true';
+
+setAudioLoops();
+setAudioVolumes();
+applyMute();
+startTitleMusic();
+
+
+// ==================== Audio ====================
+
+/**
+ * Sets which sounds repeat endlessly.
+ */
+function setAudioLoops() {
+    titleMusic.loop = true;
+    gameMusic.loop = true;
+    bossMusic.loop = true;
+    snoringSound.loop = true;
+}
+
+/**
+ * Sets the volume of every sound.
+ */
+function setAudioVolumes() {
+    titleMusic.volume = 1.0;
+    gameMusic.volume = 0.4;
+    bossMusic.volume = 0.4;
+    victorySound.volume = 0.5;
+    gameOverSound.volume = 0.5;
+    slapSound.volume = 1.0;
+    bubbleSound.volume = 0.3;
+    splashSound.volume = 0.5;
+    poisonDamageSound.volume = 0.5;
+    snoringSound.volume = 0.5;
+    hurtSound.volume = 0.5;
+}
+
+/**
+ * Applies the current mute state to all sounds.
+ */
+function applyMute() {
+    allAudio.forEach(audio => audio.muted = muted);
+}
+
+/**
+ * Plays a sound from the start.
+ * @param {HTMLAudioElement} sound - The sound to play.
+ */
 function playSound(sound) {
     sound.currentTime = 0;
     sound.play().catch(() => {});
 }
 
+/**
+ * Stops a sound and rewinds it to the start.
+ * @param {HTMLAudioElement} sound - The sound to stop.
+ */
+function stopMusic(sound) {
+    sound.pause();
+    sound.currentTime = 0;
+}
+
+/**
+ * Starts the title music. If the browser blocks it, it retries on the first input.
+ */
 function startTitleMusic() {
-    titleMusic.play().catch(() => {
-        // Der Browser blockiert den Ton: bei der ersten Eingabe erneut versuchen
-        const retry = () => {
-            if (!gameStarted) titleMusic.play();
-        };
-        window.addEventListener('pointerdown', retry, { once: true });
-        window.addEventListener('keydown', retry, { once: true });
-    });
+    titleMusic.play().catch(() => retryTitleMusicOnInput());
 }
 
-startTitleMusic();
-
-function updateMuteButton() {
-    document.getElementById('muteButton').textContent = muted ? 'Ton: aus' : 'Ton: an';
+/**
+ * Starts the title music on the first click, tap or key press.
+ */
+function retryTitleMusicOnInput() {
+    const retry = () => {
+        if (!gameStarted) titleMusic.play();
+    };
+    window.addEventListener('pointerdown', retry, { once: true });
+    window.addEventListener('keydown', retry, { once: true });
 }
 
+/**
+ * Starts the game music from the beginning.
+ */
+function startGameMusic() {
+    gameMusic.currentTime = 0;
+    gameMusic.play();
+}
+
+/**
+ * Pauses the game music and the boss music.
+ */
+function pauseGameMusic() {
+    gameMusic.pause();
+    bossMusic.pause();
+}
+
+/**
+ * Pauses the game music, plays the splash sound and then starts the boss music.
+ */
 function startBossMusic() {
     gameMusic.pause();
     splashSound.addEventListener('ended', () => {
@@ -70,36 +133,128 @@ function startBossMusic() {
     playSound(splashSound);
 }
 
+/**
+ * Updates the text of the mute button to the current mute state.
+ */
+function updateMuteButton() {
+    document.getElementById('muteButton').textContent = muted ? 'Ton: aus' : 'Ton: an';
+}
+
+/**
+ * Switches the sound on or off and saves the choice in the browser.
+ */
 function toggleMute() {
     muted = !muted;
     localStorage.setItem('muted', muted);
-    allAudio.forEach(audio => audio.muted = muted);
+    applyMute();
     updateMuteButton();
     document.getElementById('muteButton').blur();
 }
 
-window.addEventListener('DOMContentLoaded', updateMuteButton);
 
+// ==================== Page setup ====================
+
+/**
+ * Prepares the page after it has loaded.
+ */
+function setupPage() {
+    updateMuteButton();
+    bindTouchButtons();
+    bindControlsOverlay();
+}
+
+window.addEventListener('DOMContentLoaded', setupPage);
+
+/**
+ * Closes the controls overlay when the dark area around the panel is clicked.
+ */
+function bindControlsOverlay() {
+    document.getElementById('controlsOverlay').addEventListener('click', (event) => {
+        if (event.target === event.currentTarget) {
+            closeControls();
+        }
+    });
+}
+
+
+// ==================== Touch controls ====================
+
+/**
+ * Connects all touch buttons with the keyboard state.
+ */
+function bindTouchButtons() {
+    document.querySelectorAll('#touchControls [data-key]').forEach(bindTouchButton);
+}
+
+/**
+ * Connects one touch button with its key. The key is pressed while the button is held.
+ * @param {HTMLButtonElement} btn - The button with a data-key attribute.
+ */
+function bindTouchButton(btn) {
+    const key = btn.dataset.key;
+    btn.addEventListener('pointerdown', (event) => {
+        event.preventDefault();
+        keyboard[key] = true;
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(type => {
+        btn.addEventListener(type, () => {
+            keyboard[key] = false;
+        });
+    });
+    btn.addEventListener('contextmenu', (event) => event.preventDefault());
+}
+
+/**
+ * Shows the touch buttons only while the game is running (see mobile.css).
+ * @param {boolean} isPlaying - True while the game is running.
+ */
+function setPlaying(isPlaying) {
+    document.body.classList.toggle('playing', isPlaying);
+}
+
+
+// ==================== Game flow ====================
+
+/**
+ * Creates the level and the world.
+ */
 function init() {
     level1 = createLevel1();
     canvas = document.getElementById("gameCanvas");
     world = new World(canvas, keyboard);
     ctx = canvas.getContext("2d");
-    console.log("My character is:", world.character);
 }
 
+/**
+ * Starts the game from the start screen.
+ */
 function startGame() {
+    requestFullscreenOnTouch();
     document.getElementById('startScreen').classList.add('hidden');
     gameStarted = true;
-    titleMusic.pause();
-    titleMusic.currentTime = 0;
-    gameMusic.currentTime = 0;
-    gameMusic.play();
+    setPlaying(true);
+    stopMusic(titleMusic);
+    startGameMusic();
     init();
 }
 
+/**
+ * Switches to fullscreen on touch devices if the browser allows it.
+ */
+function requestFullscreenOnTouch() {
+    if (!window.matchMedia('(pointer: coarse)').matches) return;
+    const container = document.getElementById('gameContainer');
+    if (container.requestFullscreen && !document.fullscreenElement) {
+        container.requestFullscreen().catch(() => {});
+    }
+}
+
+/**
+ * Switches fullscreen on or off.
+ */
 function toggleFullScreen() {
     let container = document.getElementById('gameContainer');
+    if (!container.requestFullscreen) return;
     if (!document.fullscreenElement) {
         container.requestFullscreen();
     } else {
@@ -107,79 +262,112 @@ function toggleFullScreen() {
     }
 }
 
+/**
+ * Shows the game over screen and plays the game over sound.
+ */
 function showGameOver() {
     document.getElementById('gameOverScreen').classList.remove('hidden');
-    gameMusic.pause();
-    bossMusic.pause();
+    setPlaying(false);
+    pauseGameMusic();
     playSound(gameOverSound);
 }
 
+/**
+ * Shows the victory screen. The buttons appear after 3 seconds.
+ */
 function showVictory() {
     document.getElementById('victoryScreen').classList.remove('hidden');
-    gameMusic.pause();
-    bossMusic.pause();
+    setPlaying(false);
+    pauseGameMusic();
+    world.character.stop();
     playSound(victorySound);
     setTimeout(() => {
         document.getElementById('victoryButtons').classList.remove('hidden');
     }, 3000);
 }
 
-function restartGame() {
+/**
+ * Hides the game over screen and the victory screen.
+ */
+function hideEndScreens() {
     document.getElementById('gameOverScreen').classList.add('hidden');
     document.getElementById('victoryScreen').classList.add('hidden');
     document.getElementById('victoryButtons').classList.add('hidden');
+}
+
+/**
+ * Restarts the game with a new world.
+ */
+function restartGame() {
+    hideEndScreens();
+    setPlaying(true);
     world.stop();
-    bossMusic.pause();
-    bossMusic.currentTime = 0;
-    gameMusic.currentTime = 0;
-    gameMusic.play();
+    stopMusic(bossMusic);
+    startGameMusic();
     init();
 }
 
+/**
+ * Stops the game and returns to the start screen.
+ */
 function backToMenu() {
-    document.getElementById('gameOverScreen').classList.add('hidden');
-    document.getElementById('victoryScreen').classList.add('hidden');
-    document.getElementById('victoryButtons').classList.add('hidden');
+    hideEndScreens();
     world.stop();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    gameMusic.pause();
-    gameMusic.currentTime = 0;
-    bossMusic.pause();
-    bossMusic.currentTime = 0;
-
+    setPlaying(false);
+    stopMusic(gameMusic);
+    stopMusic(bossMusic);
     gameStarted = false;
     document.getElementById('startScreen').classList.remove('hidden');
     titleMusic.currentTime = 0;
     titleMusic.play().catch(() => {});
 }
 
+/**
+ * Opens the controls overlay.
+ */
 function openControls() {
     document.getElementById('controlsOverlay').classList.remove('hidden');
 }
 
+/**
+ * Closes the controls overlay.
+ */
 function closeControls() {
     document.getElementById('controlsOverlay').classList.add('hidden');
 }
 
-window.addEventListener('keydown', (event) => {
+
+// ==================== Keyboard ====================
+
+/**
+ * Stops the browser from scrolling the page with the arrow keys and the space bar.
+ * @param {KeyboardEvent} event - The key event.
+ */
+function preventScrollKeys(event) {
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(event.key)) {
         event.preventDefault();
     }
-    if (event.key === 'ArrowLeft') keyboard.LEFT = true;
-    if (event.key === 'ArrowRight') keyboard.RIGHT = true;
-    if (event.key === 'ArrowUp') keyboard.UP = true;
-    if (event.key === 'ArrowDown') keyboard.DOWN = true;
-    if (event.key === ' ') keyboard.SPACE = true;
-    if (event.key.toLowerCase() === 'd') keyboard.D = true;
+}
+
+/**
+ * Sets the keyboard state of the key in the event.
+ * @param {KeyboardEvent} event - The key event.
+ * @param {boolean} isDown - True if the key is pressed, false if it is released.
+ */
+function setKeyState(event, isDown) {
+    if (event.key === 'ArrowLeft') keyboard.LEFT = isDown;
+    if (event.key === 'ArrowRight') keyboard.RIGHT = isDown;
+    if (event.key === 'ArrowUp') keyboard.UP = isDown;
+    if (event.key === 'ArrowDown') keyboard.DOWN = isDown;
+    if (event.key === ' ') keyboard.SPACE = isDown;
+    if (event.key.toLowerCase() === 'd') keyboard.D = isDown;
+}
+
+window.addEventListener('keydown', (event) => {
+    preventScrollKeys(event);
+    setKeyState(event, true);
     if (event.key === 'Escape') closeControls();
 });
 
-window.addEventListener('keyup', (event) => {
-    if (event.key === 'ArrowLeft') keyboard.LEFT = false;
-    if (event.key === 'ArrowRight') keyboard.RIGHT = false;
-    if (event.key === 'ArrowUp') keyboard.UP = false;
-    if (event.key === 'ArrowDown') keyboard.DOWN = false;
-    if (event.key === ' ') keyboard.SPACE = false;
-    if (event.key.toLowerCase() === 'd') keyboard.D = false;
-});
+window.addEventListener('keyup', (event) => setKeyState(event, false));

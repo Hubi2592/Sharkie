@@ -1,4 +1,10 @@
-class Jellyfish extends MovableObject {    // NEU: war DrawableObject
+/**
+ * A jellyfish enemy. Floats in place, gets alert when the character is near,
+ * and floats up after it has died. Immune to poison.
+ * @class
+ * @extends MovableObject
+ */
+class Jellyfish extends MovableObject {
 
     colorVariants = {
         yellow: {
@@ -44,62 +50,135 @@ class Jellyfish extends MovableObject {    // NEU: war DrawableObject
     };
 
     offset = { top: 0, bottom: 0, left: 0, right: 0 };
+    hasFrame = true;
     nearby = false;
     alertRange = 400;
 
+    /**
+     * Creates a jellyfish with a color, loads its images and starts it.
+     * @param {number} x - Horizontal start position in world coordinates.
+     * @param {number} y - Vertical start position.
+     * @param {string} [color] - One of yellow, lila. Random if missing.
+     */
     constructor(x, y, color) {
         super();
-        if (!color) {
-            let colors = Object.keys(this.colorVariants);
-            color = colors[Math.floor(Math.random() * colors.length)];
-        }
-        let set = this.colorVariants[color];
+        this.applyColorSet(color);
+        this.loadAllImages();
+        this.initState(x, y);
+        this.startAnimation();
+        this.startMovement();
+    }
+
+    /**
+     * Picks a random color name from the available color variants.
+     * @returns {string} The color name.
+     */
+    pickRandomColor() {
+        let colors = Object.keys(this.colorVariants);
+        return colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    /**
+     * Takes the image lists of the given color.
+     * @param {string} [color] - One of yellow, lila. Random if missing.
+     */
+    applyColorSet(color) {
+        let set = this.colorVariants[color || this.pickRandomColor()];
         this.idleImages = set.idleImages;
         this.alertImages = set.alertImages;
         this.deathImages = set.deathImages;
+    }
+
+    /**
+     * Preloads all images into the image cache.
+     */
+    loadAllImages() {
         this.loadImage(this.idleImages[0]);
         this.loadImages(this.idleImages);
         this.loadImages(this.alertImages);
         this.loadImages(this.deathImages);
+    }
+
+    /**
+     * Sets the start position, size, health and state values.
+     * @param {number} x - Horizontal start position in world coordinates.
+     * @param {number} y - Vertical start position.
+     */
+    initState(x, y) {
         this.deathAnimationDone = false;
         this.x = x;
         this.y = y;
         this.width = 150;
         this.height = 150;
         this.currentState = '';
-        this.health = 50;       // 2 Blasen à 25 Schaden
+        this.health = 50;          // 2 bubbles at 25 damage each
         this.floatSpeed = 4;
-        this.poisonImmune = true;  // Jellyfish are immune to poison
-
-        this.animationInterval = setInterval(() => {
-            if (this.isDead()) {
-                if (this.currentState !== 'dead') {
-                    this.currentState = 'dead';
-                    this.currentImage = 0;
-                }
-                this.playAnimation(this.deathImages);
-                if (this.currentImage >= this.deathImages.length) this.deathAnimationDone = true;
-                return;
-            }
-
-            let state = this.nearby ? 'alert' : 'idle';
-            if (state !== this.currentState) {
-                this.currentState = state;
-                this.currentImage = 0;
-            }
-            if (state === 'alert') this.playAnimation(this.alertImages);
-            if (state === 'idle') this.playAnimation(this.idleImages);
-        }, 1000 / 8);
-
-        this.moveInterval = setInterval(() => {            // NEU
-            this.applyKnockback();
-            if (this.deathAnimationDone && this.knockbackX === 0 && this.knockbackY === 0) {
-                this.y -= this.floatSpeed;
-            }
-        }, 1000 / 60);
+        this.poisonImmune = true;  // jellyfish are immune to poison
     }
 
-    takeDamage(amount, direction) {                          // NEU
+    /**
+     * Updates state and animation 8 times per second.
+     */
+    startAnimation() {
+        this.animationInterval = setInterval(() => this.updateAnimation(), 1000 / 8);
+    }
+
+    /**
+     * Runs one animation tick: plays the death animation or the animation
+     * of the current state (alert if the character is near, otherwise idle).
+     */
+    updateAnimation() {
+        if (this.isDead()) {
+            this.animateDeath();
+            return;
+        }
+        let state = this.nearby ? 'alert' : 'idle';
+        if (state !== this.currentState) this.changeState(state);
+        if (state === 'alert') this.playAnimation(this.alertImages);
+        if (state === 'idle') this.playAnimation(this.idleImages);
+    }
+
+    /**
+     * Plays the death animation and marks it as done at the end.
+     */
+    animateDeath() {
+        if (this.currentState !== 'dead') this.changeState('dead');
+        this.playAnimation(this.deathImages);
+        if (this.currentImage >= this.deathImages.length) this.deathAnimationDone = true;
+    }
+
+    /**
+     * Switches to a new state and restarts its animation.
+     * @param {string} state - The new state.
+     */
+    changeState(state) {
+        this.currentState = state;
+        this.currentImage = 0;
+    }
+
+    /**
+     * Updates the position 60 times per second.
+     */
+    startMovement() {
+        this.moveInterval = setInterval(() => this.updatePosition(), 1000 / 60);
+    }
+
+    /**
+     * Applies knockback. After death and knockback it floats upwards.
+     */
+    updatePosition() {
+        this.applyKnockback();
+        if (this.deathAnimationDone && this.knockbackX === 0 && this.knockbackY === 0) {
+            this.y -= this.floatSpeed;
+        }
+    }
+
+    /**
+     * Reduces the health. A kill pushes the jellyfish away from the attacker.
+     * @param {number} amount - The damage amount.
+     * @param {number} direction - Knockback direction: 1 for right, -1 for left.
+     */
+    takeDamage(amount, direction) {
         if (this.isDead()) return;
         this.health -= amount;
         if (this.isDead()) {
@@ -107,8 +186,11 @@ class Jellyfish extends MovableObject {    // NEU: war DrawableObject
         }
     }
 
+    /**
+     * Stops the animation and movement intervals.
+     */
     stop() {
         clearInterval(this.animationInterval);
-        clearInterval(this.moveInterval);                    // NEU
+        clearInterval(this.moveInterval);
     }
 }

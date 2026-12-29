@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -8,6 +8,7 @@
     <title>Sharkie</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="./style/responsiv.css">
+    <link rel="stylesheet" href="./style/mobile.css" media="(pointer: coarse)">
     <script src="./classes/drawableObjects.class.js"></script>
     <script src="./classes/movableObjects.class.js"></script>
     <script src="./classes/collectibles.class.js"></script>
@@ -20,6 +21,9 @@
     <script src="./classes/enemies.class.js"></script>
     <script src="./classes/jellyfish.class.js"></script>
     <script src="./classes/statusBar.class.js"></script>
+    <script src="./classes/worldSpawner.class.js"></script>
+    <script src="./classes/worldCombat.class.js"></script>
+    <script src="./classes/worldRules.class.js"></script>
     <script src="./classes/world.class.js"></script>
     <script src="./classes/backgroundobject.class.js"></script>
     <script src="./classes/keyboard.class.js"></script>
@@ -29,8 +33,11 @@
     <script src="./js/game.js"></script>
 </head>
 <body>
+    <div id="rotateHint">
+        <div id="phoneIcon"></div>
+        <p>Bitte halte dein Gerät quer, um zu spielen.</p>
+    </div>
     <h1>Sharkie</h1>
-
     <div id="gameContainer">
         <canvas id="gameCanvas" width="1900" height="900"></canvas>
 
@@ -42,10 +49,7 @@
             </button>
 
             <div id="startFooter">
-                <!-- <button id="fullScreen" onclick="toggleFullScreen()">
-                    <img src="img/6.Botones/Full Screen/Mesa de trabajo 7.png" alt="Vollbild">
-                </button> -->
-
+                <a id="impressumLink" href="./html/impressum.html">Impressum</a>
                 <button id="controlsButton" onclick="openControls()">Steuerung</button>
             </div>
 
@@ -93,11 +97,25 @@
                 </button>
             </div>
         </div>
+
         <button id="fullScreen" onclick="toggleFullScreen()">
             <img src="img/6.Botones/Full Screen/Mesa de trabajo 7.png" alt="Vollbild">
         </button>
 
         <button id="muteButton" onclick="toggleMute()">Ton: an</button>
+
+        <div id="touchControls">
+            <div id="dpad">
+                <button data-key="UP" aria-label="Hoch"></button>
+                <button data-key="LEFT" aria-label="Links"></button>
+                <button data-key="RIGHT" aria-label="Rechts"></button>
+                <button data-key="DOWN" aria-label="Runter"></button>
+            </div>
+            <div id="actionButtons">
+                <button data-key="SPACE">Schlag</button>
+                <button data-key="D">Blase</button>
+            </div>
+        </div>
     </div>
 </body>
 </html>

@@ -29,11 +29,19 @@ canvas {
     display: none !important;
 }
 
+/* ==================== Nur Touch-Geräte (siehe mobile.css) ==================== */
+
+#touchControls,
+#rotateHint {
+    display: none;
+}
+
 
 /* ==================== Buttons ==================== */
 
 #controlsButton,
 .menuButton,
+#impressumLink,
 #muteButton {
     background: #86ffe1;
     color: #4a1a86;
@@ -44,15 +52,19 @@ canvas {
 }
 
 #controlsButton,
-.menuButton {
+.menuButton,
+#impressumLink {
+    box-sizing: border-box;
     width: 200px;
     padding: 10px 0;
     font-size: 28px;
     text-transform: uppercase;
+    text-align: center;
 }
 
 #controlsButton:hover,
 .menuButton:hover,
+#impressumLink:hover,
 #muteButton:hover {
     filter: brightness(1.05);
 }
@@ -106,6 +118,15 @@ canvas {
     justify-content: flex-end;
     align-items: flex-end;
     padding: 20px 30px;
+}
+
+#impressumLink {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    display: block;
+    text-decoration: none;
 }
 
 
@@ -199,13 +220,23 @@ canvas {
 
 #closeControls {
     position: absolute;
-    top: 8px;
-    right: 12px;
-    background: none;
-    border: none;
-    color: white;
-    font-size: 28px;
+    top: 10px;
+    right: 14px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: #86ffe1;
+    color: #4a1a86;
+    border: 3px solid white;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 24px;
+    line-height: 1;
     cursor: pointer;
+}
+
+#closeControls:hover {
+    filter: brightness(1.05);
 }
 
 
